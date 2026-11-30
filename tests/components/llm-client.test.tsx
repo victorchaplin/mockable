@@ -20,7 +20,7 @@ beforeEach(() => {
 describe("llmFetch", () => {
   it("attaches the saved BYOK headers to the request", async () => {
     saveSettings({
-      provider: "openai",
+      baseUrl: "https://api.openai.com/v1",
       model: "gpt-4o",
       apiKey: "sk-browser-only",
     });
@@ -34,7 +34,7 @@ describe("llmFetch", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const headers = fetchMock.mock.calls[0][1].headers as Headers;
     expect(headers.get("x-llm-api-key")).toBe("sk-browser-only");
-    expect(headers.get("x-llm-provider")).toBe("openai");
+    expect(headers.get("x-llm-base-url")).toBe("https://api.openai.com/v1");
     expect(headers.get("x-llm-model")).toBe("gpt-4o");
   });
 
@@ -51,15 +51,19 @@ describe("llmFetch", () => {
 
   it("rejects an empty key even when settings exist", () => {
     expect(() =>
-      llmHeaders({ provider: "openai", model: "gpt-4o", apiKey: "   " }),
+      llmHeaders({
+        baseUrl: "https://api.openai.com/v1",
+        model: "gpt-4o",
+        apiKey: "   ",
+      }),
     ).toThrow(MissingLlmSettingsError);
   });
 
   it("never writes the key to localStorage keys other than the settings entry", async () => {
     saveSettings({
-      provider: "google",
-      model: "gemini-2.5-flash",
-      apiKey: "AIza-secret",
+      baseUrl: "http://localhost:11434/v1",
+      model: "llama3",
+      apiKey: "ollama-secret",
     });
     vi.stubGlobal(
       "fetch",

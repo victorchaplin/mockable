@@ -29,7 +29,7 @@ const generate = vi.mocked(generatePageText);
 const HEADERS = {
   "content-type": "application/json",
   "x-llm-api-key": "sk-test-key",
-  "x-llm-provider": "openai",
+  "x-llm-base-url": "https://api.openai.com/v1",
   "x-llm-model": "gpt-4o",
 };
 
@@ -58,7 +58,7 @@ type Event = {
   error?: string;
 };
 
-async function run(body: unknown, headers = HEADERS) {
+async function run(body: unknown, headers: Record<string, string> = HEADERS) {
   const response = await POST(request(body, headers));
   const text = await response.text();
   return {

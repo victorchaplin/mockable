@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  DEFAULT_PROVIDER_ID,
-  PROVIDERS,
-  isProviderId,
-  type ProviderId,
-} from "./llm/catalog";
+import { DEFAULT_LLM_BASE_URL, DEFAULT_LLM_MODEL } from "./llm/catalog";
 
 /**
  * BYOK settings live in the browser only (design D3). Nothing here ever talks
@@ -13,7 +8,7 @@ import {
  */
 
 export type LlmSettings = {
-  provider: ProviderId;
+  baseUrl: string;
   model: string;
   apiKey: string;
 };
@@ -21,14 +16,11 @@ export type LlmSettings = {
 export const SETTINGS_STORAGE_KEY = "mockable:llm-settings";
 
 export function defaultSettings(): LlmSettings {
-  const envProvider = process.env.NEXT_PUBLIC_DEFAULT_LLM_PROVIDER;
-  const provider: ProviderId = isProviderId(envProvider)
-    ? envProvider
-    : DEFAULT_PROVIDER_ID;
+  const envBaseUrl = process.env.NEXT_PUBLIC_DEFAULT_LLM_BASE_URL;
   const envModel = process.env.NEXT_PUBLIC_DEFAULT_LLM_MODEL;
   return {
-    provider,
-    model: envModel || PROVIDERS[provider].defaultModel,
+    baseUrl: envBaseUrl?.trim() || DEFAULT_LLM_BASE_URL,
+    model: envModel?.trim() || DEFAULT_LLM_MODEL,
     apiKey: "",
   };
 }
@@ -42,15 +34,15 @@ export function loadSettings(): LlmSettings | null {
     const parsed = JSON.parse(raw) as Partial<LlmSettings>;
     if (typeof parsed !== "object" || parsed === null) return null;
     const fallback = defaultSettings();
-    const provider = isProviderId(parsed.provider)
-      ? parsed.provider
-      : fallback.provider;
     return {
-      provider,
+      baseUrl:
+        typeof parsed.baseUrl === "string" && parsed.baseUrl.trim()
+          ? parsed.baseUrl
+          : fallback.baseUrl,
       model:
         typeof parsed.model === "string" && parsed.model.trim()
           ? parsed.model
-          : PROVIDERS[provider].defaultModel,
+          : fallback.model,
       apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : "",
     };
   } catch {
@@ -60,11 +52,12 @@ export function loadSettings(): LlmSettings | null {
 
 export function saveSettings(settings: LlmSettings): void {
   if (typeof window === "undefined") return;
+  const fallback = defaultSettings();
   window.localStorage.setItem(
     SETTINGS_STORAGE_KEY,
     JSON.stringify({
-      provider: settings.provider,
-      model: settings.model.trim() || PROVIDERS[settings.provider].defaultModel,
+      baseUrl: settings.baseUrl.trim() || fallback.baseUrl,
+      model: settings.model.trim() || fallback.model,
       apiKey: settings.apiKey.trim(),
     }),
   );

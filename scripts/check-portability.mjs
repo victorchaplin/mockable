@@ -12,7 +12,7 @@
  *   - Vercel products (@vercel/*, vercel analytics/KV/Blob)
  */
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 
 const root = process.cwd();
 const SOURCE_DIRS = ["app", "lib", "components", "scripts"];
@@ -67,9 +67,14 @@ for (const file of ROOT_FILES) {
   }
 }
 
+// Compare paths in POSIX form: path.relative() returns backslash-separated
+// segments on Windows, and this script must exclude itself on every platform.
+const SELF = "scripts/check-portability.mjs";
+const toPosixPath = (value) => value.split(sep).join("/");
+
 const files = SOURCE_DIRS.flatMap((dir) =>
   existsSync(join(root, dir)) ? walk(join(root, dir)) : [],
-).filter((file) => relative(root, file) !== "scripts/check-portability.mjs");
+).filter((file) => toPosixPath(relative(root, file)) !== SELF);
 
 for (const file of files) {
   const rel = relative(root, file);

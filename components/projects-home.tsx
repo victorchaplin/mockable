@@ -35,6 +35,8 @@ export function ProjectsHome({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
+    // Re-sync with fresh server props after router.refresh().
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProjects(initialProjects);
   }, [initialProjects]);
 

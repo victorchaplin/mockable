@@ -13,11 +13,11 @@ export function LlmSettingsNotice({ className = "" }: { className?: string }) {
     >
       <p className="font-medium">Add your LLM key to continue.</p>
       <p className="mt-1">
-        mockable uses your own provider key, stored in this browser only.{" "}
+        mockable uses your own key, stored in this browser only.{" "}
         <Link href="/settings" className="font-medium underline underline-offset-2">
           Open Settings
         </Link>{" "}
-        to configure a provider, model, and API key.
+        to configure the model deployment URL, model, and API key.
       </p>
     </div>
   );

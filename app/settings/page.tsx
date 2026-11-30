@@ -10,9 +10,9 @@ export default function SettingsPage() {
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
         <p className="max-w-xl text-slate-600">
-          mockable uses your own LLM key (bring your own key). Choose a provider
-          and model, then paste your API key. Everything is stored in this
-          browser.
+          mockable uses your own LLM key (bring your own key). Paste the model
+          deployment URL of any OpenAI-compatible endpoint, a model name, and
+          your API key. Everything is stored in this browser.
         </p>
       </div>
       <SettingsForm />

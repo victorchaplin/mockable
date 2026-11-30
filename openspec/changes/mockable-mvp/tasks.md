@@ -54,6 +54,12 @@
 - [x] 9.1 Run the full mocked-LLM E2E happy path (prompt → 5 proposals → pick → chat refine → manual edit → add page → share → walk player → revoke) and verify it passes end-to-end
 - [x] 9.2 Verify the app boots from a clean clone using only `example.env` (no LLM key in env, settings prompt appears, non-LLM features work) and document any gaps found
 
+## 10. BYOK: user-supplied model deployment URL (replaces provider selection)
+
+- [x] 10.1 Replace the settings UI provider dropdown with a "Model deployment URL" field (keeping model + API key), persisting `{baseUrl, model, apiKey}` in localStorage with env-var defaults, and verify component tests: save → reload → settings intact; key field masked
+- [x] 10.2 Replace the server provider registry with a single per-request OpenAI-compatible provider built from the `x-llm-base-url`/key/model headers (reject non-http(s) URLs, strip trailing slash and `/chat/completions`) and verify unit tests: custom URL builds, invalid URL rejected with a Settings-pointing error, key never appears in errors
+- [x] 10.3 Update the client headers, example.env, README, and E2E settings flow; remove the now-unused provider SDK packages and verify the full suite (lint, portability, unit, E2E, build) passes
+
 ## Workflow follow-up
 
 - Archive the change after implementation is reviewed and complete (openspec-archive-change).

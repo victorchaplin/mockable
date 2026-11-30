@@ -10,41 +10,44 @@ beforeEach(() => {
 });
 
 describe("SettingsForm", () => {
-  it("saves provider, model, and key, then restores them after a reload", async () => {
+  it("saves the deployment URL, model, and key, then restores them after a reload", async () => {
     const user = userEvent.setup();
     const first = render(<SettingsForm />);
 
-    const provider = screen.getByLabelText("Provider");
-    await waitFor(() => expect(provider).not.toBeDisabled());
+    const baseUrl = screen.getByLabelText("Model deployment URL");
+    await waitFor(() => expect(baseUrl).not.toBeDisabled());
 
-    await user.selectOptions(provider, "anthropic");
+    await user.clear(baseUrl);
+    await user.type(baseUrl, "https://openrouter.ai/api/v1");
     const model = screen.getByLabelText("Model");
     await user.clear(model);
-    await user.type(model, "claude-opus-4-1");
+    await user.type(model, "openai/gpt-4o-mini");
 
     const key = screen.getByLabelText("API key");
     expect(key).toHaveAttribute("type", "password");
-    await user.type(key, "sk-ant-super-secret");
-    expect(key).toHaveValue("sk-ant-super-secret");
+    await user.type(key, "sk-or-super-secret");
+    expect(key).toHaveValue("sk-or-super-secret");
 
     await user.click(screen.getByRole("button", { name: "Save settings" }));
     expect(screen.getByRole("status")).toHaveTextContent(/saved/i);
 
     const stored = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-    expect(stored).toContain("anthropic");
-    expect(stored).toContain("claude-opus-4-1");
-    expect(stored).toContain("sk-ant-super-secret");
+    expect(stored).toContain("https://openrouter.ai/api/v1");
+    expect(stored).toContain("openai/gpt-4o-mini");
+    expect(stored).toContain("sk-or-super-secret");
 
     first.unmount();
 
     render(<SettingsForm />);
     await waitFor(() =>
       expect(screen.getByLabelText("API key")).toHaveValue(
-        "sk-ant-super-secret",
+        "sk-or-super-secret",
       ),
     );
-    expect(screen.getByLabelText("Provider")).toHaveValue("anthropic");
-    expect(screen.getByLabelText("Model")).toHaveValue("claude-opus-4-1");
+    expect(screen.getByLabelText("Model deployment URL")).toHaveValue(
+      "https://openrouter.ai/api/v1",
+    );
+    expect(screen.getByLabelText("Model")).toHaveValue("openai/gpt-4o-mini");
     expect(screen.getByLabelText("API key")).toHaveAttribute(
       "type",
       "password",
@@ -55,7 +58,7 @@ describe("SettingsForm", () => {
     const user = userEvent.setup();
     render(<SettingsForm />);
     await waitFor(() =>
-      expect(screen.getByLabelText("Provider")).not.toBeDisabled(),
+      expect(screen.getByLabelText("Model deployment URL")).not.toBeDisabled(),
     );
 
     await user.type(screen.getByLabelText("API key"), "sk-to-delete");

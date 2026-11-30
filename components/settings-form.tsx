@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PROVIDER_LIST, PROVIDERS } from "@/lib/llm/catalog";
 import {
   clearSettings,
   defaultSettings,
@@ -17,27 +16,14 @@ export function SettingsForm() {
 
   useEffect(() => {
     const stored = loadSettings();
+    // Hydrate browser-only settings after mount to keep SSR output deterministic.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (stored) setSettings(stored);
     setLoaded(true);
   }, []);
 
   function update<K extends keyof LlmSettings>(key: K, value: LlmSettings[K]) {
     setSettings((current) => ({ ...current, [key]: value }));
-    setStatus(null);
-  }
-
-  function handleProviderChange(provider: string) {
-    const next = PROVIDER_LIST.find((entry) => entry.id === provider);
-    if (!next) return;
-    setSettings((current) => ({
-      ...current,
-      provider: next.id,
-      model:
-        current.model === PROVIDERS[current.provider].defaultModel ||
-        !current.model.trim()
-          ? next.defaultModel
-          : current.model,
-    }));
     setStatus(null);
   }
 
@@ -60,22 +46,23 @@ export function SettingsForm() {
       aria-label="LLM settings"
     >
       <div className="flex flex-col gap-2">
-        <label htmlFor="llm-provider" className="text-sm font-medium">
-          Provider
+        <label htmlFor="llm-base-url" className="text-sm font-medium">
+          Model deployment URL
         </label>
-        <select
-          id="llm-provider"
-          value={settings.provider}
-          onChange={(event) => handleProviderChange(event.target.value)}
+        <input
+          id="llm-base-url"
+          value={settings.baseUrl}
+          onChange={(event) => update("baseUrl", event.target.value)}
           disabled={!loaded}
-          className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-slate-900"
-        >
-          {PROVIDER_LIST.map((provider) => (
-            <option key={provider.id} value={provider.id}>
-              {provider.label}
-            </option>
-          ))}
-        </select>
+          placeholder="https://api.openai.com/v1"
+          spellCheck={false}
+          className="rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-sm shadow-sm outline-none focus:border-slate-900"
+        />
+        <p className="text-xs text-slate-500">
+          Base URL of an OpenAI-compatible endpoint, e.g.
+          https://api.openai.com/v1 or https://openrouter.ai/api/v1. A
+          trailing /chat/completions is removed automatically.
+        </p>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -86,7 +73,7 @@ export function SettingsForm() {
           id="llm-model"
           value={settings.model}
           onChange={(event) => update("model", event.target.value)}
-          placeholder={PROVIDERS[settings.provider].defaultModel}
+          placeholder="gpt-4o"
           className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-slate-900"
         />
       </div>
@@ -102,12 +89,12 @@ export function SettingsForm() {
           spellCheck={false}
           value={settings.apiKey}
           onChange={(event) => update("apiKey", event.target.value)}
-          placeholder={PROVIDERS[settings.provider].keyHint}
+          placeholder="sk-..."
           className="rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-sm shadow-sm outline-none focus:border-slate-900"
         />
         <p className="text-xs text-slate-500">
           Stored in this browser only (localStorage). The server never stores or
-          logs your key; it is sent per request to your chosen provider.
+          logs your key; it is sent per request to your model deployment.
         </p>
       </div>
 

@@ -73,11 +73,16 @@ export function EditorShell({
   const currentPageIdValue = currentPage?.id;
 
   useEffect(() => {
+    // Hydrate the controlled code editor from the saved page when it opens.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (codeOpen && currentPageHtml !== undefined) setCodeDraft(currentPageHtml);
   }, [codeOpen, currentPageHtml, currentPageIdValue]);
 
   useEffect(() => {
     if (shareSlug && typeof window !== "undefined") {
+      // Normalize the stored slug into an absolute URL once the browser origin
+      // is available (props are server-rendered).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShareUrl(`${window.location.origin}/p/${shareSlug}`);
     }
   }, [shareSlug]);

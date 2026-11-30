@@ -9,8 +9,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function configureSettings(page: Page): Promise<void> {
   await page.goto("/settings");
-  await page.getByLabel("Provider").selectOption("openai");
-  await page.getByLabel("Model").fill("gpt-4o");
+  await page.getByLabel("Model deployment URL").fill("https://api.openai.com/v1");
+  await page.getByLabel("Model", { exact: true }).fill("gpt-4o");
   await page.getByLabel("API key").fill("sk-e2e-browser-only");
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("status")).toContainText(/saved/i);
@@ -157,7 +157,7 @@ test("without a saved LLM key, LLM features prompt for settings while the rest w
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "mockable" })).toBeVisible();
   await page.goto("/settings");
-  await expect(page.getByLabel("Provider")).toBeVisible();
+  await expect(page.getByLabel("Model deployment URL")).toBeVisible();
 
   // LLM-backed generation is blocked with a settings prompt.
   await page.goto("/new");

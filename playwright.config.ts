@@ -16,7 +16,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `rm -rf .e2e && mkdir -p .e2e && npm run dev -- -p ${PORT}`,
+    // `&&` works in cmd.exe, bash, and zsh; the cleanup itself is a Node
+    // script so the suite boots on Windows as well as macOS/Linux.
+    command: `node scripts/e2e-clean.mjs && npm run dev -- -p ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 180_000,

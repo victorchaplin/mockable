@@ -43,11 +43,11 @@ App Router for pages, route handlers for the API. One repo, one language, one de
 
 Escape hatches (validated during exploration): Turso = same dialect, near-zero code change; Neon/Postgres = driver swap + minor column-type tweaks + one data migration. Only guaranteed if queries stay boring — no SQLite-specific JSON functions, no raw dialect SQL.
 
-### D3: BYOK — key lives in the browser, server is a transient proxy
+### D3: BYOK — key and deployment URL live in the browser, server is a transient proxy
 
-Settings UI stores `{provider, model, apiKey}` in `localStorage`. Every LLM-bound request sends them as headers (`x-llm-api-key`, `x-llm-provider`, `x-llm-model`). The server reads them, calls the provider via the Vercel AI SDK, and never writes them anywhere. Logging discipline: no request header/body logging in LLM routes; error traces redact these headers.
+Settings UI stores `{baseUrl, model, apiKey}` in `localStorage`. Every LLM-bound request sends them as headers (`x-llm-api-key`, `x-llm-base-url`, `x-llm-model`). The server reads them, builds one OpenAI-compatible provider instance per request via `@ai-sdk/openai-compatible` using the incoming key and base URL, and never writes them anywhere. Logging discipline: no request header/body logging in LLM routes; error traces redact these headers.
 
-Provider registry is server-side code: a map of provider id → AI SDK provider instance (openai, anthropos, zai, google, openrouter at MVP), constructed per-request with the incoming key. Adding providers is code, not config. Defaults for the settings UI come from optional env vars; **no LLM key is ever an env var**.
+There is no provider registry: any OpenAI-compatible endpoint works by pasting its base URL — OpenAI, OpenRouter, Z.ai, Anthropic's and Gemini's compatibility endpoints, or self-hosted vLLM/Ollama/LM Studio. Adding a provider is configuration, not code. The deployment URL must be a full http(s) URL; the server strips trailing slashes and a trailing `/chat/completions` and rejects anything else with an error pointing at Settings. Defaults for the settings UI come from optional env vars; **no LLM key is ever an env var**.
 
 ### D4: Proposal generation — 5 parallel calls seeded by layout archetypes
 
@@ -98,7 +98,7 @@ NEXT_PUBLIC_APP_URL="http://localhost:3000"
 # UI; it is stored in the browser (localStorage) only and sent per request.
 # These optional vars only provide the defaults offered in Settings:
 
-# NEXT_PUBLIC_DEFAULT_LLM_PROVIDER="openai"
+# NEXT_PUBLIC_DEFAULT_LLM_BASE_URL="https://api.openai.com/v1"
 # NEXT_PUBLIC_DEFAULT_LLM_MODEL="gpt-4o"
 ```
 

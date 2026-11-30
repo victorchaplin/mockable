@@ -37,7 +37,7 @@ const generate = vi.mocked(generatePageText);
 const HEADERS = {
   "content-type": "application/json",
   "x-llm-api-key": "sk-test-key",
-  "x-llm-provider": "openai",
+  "x-llm-base-url": "https://api.openai.com/v1",
   "x-llm-model": "gpt-4o",
 };
 

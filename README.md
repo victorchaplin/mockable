@@ -8,7 +8,7 @@ See `openspec/changes/mockable-mvp/` for the proposal, specs, and design.
 
 ## Quickstart
 
-Requires Node.js 20+.
+Requires Node.js 20.9+.
 
 ```bash
 cp example.env .env
@@ -17,9 +17,9 @@ npm run db:migrate
 npm run dev
 ```
 
-Open http://localhost:3000, then configure your LLM provider, model, and API key in
-**Settings**. The key is stored in your browser's `localStorage` only; the server never
-persists it.
+Open http://localhost:3000, then configure your model deployment URL (any
+OpenAI-compatible endpoint), model name, and API key in **Settings**. The key is
+stored in your browser's `localStorage` only; the server never persists it.
 
 ## Scripts
 
