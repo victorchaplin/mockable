@@ -1,0 +1,1 @@
+- When opening pull requests, prefix the PR title with a work-type marker such as `chore`, `bugfix`, or `feature` (and use matching branch prefixes, e.g. `chore/...`). Confidence: 0.85
