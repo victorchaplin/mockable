@@ -1,1 +1,3 @@
 - When opening pull requests, prefix the PR title with a work-type marker such as `chore`, `bugfix`, or `feature` (and use matching branch prefixes, e.g. `chore/...`). Confidence: 0.85
+- Explain proposed problems and trade-offs in plain, concrete terms (what breaks, what it means for this app) instead of shorthand references to earlier numbered points or jargon. Confidence: 0.7
+- Expects the assistant to evaluate options and commit to a concrete recommendation ("decide what's best", "go with your recommendation") instead of leaving design decisions open for the user to pick. Confidence: 0.65
